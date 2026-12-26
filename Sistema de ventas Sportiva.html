@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+
+<!--
+SPORTIVA 4.5 PROFESIONAL (EDICIÓN JORNADA ÚNICA)
+- Corrección de formato y atributos deshabilitados
+- Modal de Pago de Crédito Integrado (Sin Prompts)
+- Autofocus Inteligente en campos del carrito al cambiar método de pago
+- Buscador avanzado con botón de Limpieza Rápida (X) y tecla Escape
+- Bloqueo estricto de botones para productos Sin Stock y Carrito Vacío
+-->
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Ventas Sportiva</title>
+
+<style>
+:root{
+    --fondo:#f3f6fb;
+    --panel:#ffffff;
+    --panel-suave:#f8fafc;
+    --texto:#172033;
+    --muted:#64748b;
+    --borde:#e2e8f0;
+    --primario:#1e3a5f;
+    --primario-2:#2563eb;
+    --verde:#16803c;
+    --rojo:#c0392b;
+    --gris:#64748b;
+    --naranjo:#d97706;
+    --sombra:0 12px 30px rgba(15,23,42,0.08);
+}
+
+*{box-sizing:border-box;}
+
+body{
+    font-family:Arial, Helvetica, sans-serif;
+    background:linear-gradient(180deg,#eef4fb 0%,var(--fondo) 45%,#edf2f7 100%);
+    color:var(--texto);
+    margin:0;
+    padding:0;
+}
+
+.app{
+    width:min(1180px,calc(100% - 32px));
+    margin:0 auto;
+    padding:28px 0 40px;
+}
+
+.hero{
+    background:linear-gradient(135deg,#10233f,#1e3a5f 58%,#2563eb);
+    color:white;
+    border-radius:18px;
+    padding:28px;
+    margin-bottom:18px;
+    box-shadow:var(--sombra);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+}
+
+.hero h1{
+    margin:0;
+    font-size:30px;
+    letter-spacing:.2px;
+}
+
+.hero p{
+    margin:8px 0 0;
+    color:#dbeafe;
+}
+
+.hero-actions{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+.badge{
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:999px;
+    padding:10px 14px;
+    font-size:14px;
+    white-space:nowrap;
+}
+
+.badge strong{color:#ffffff;}
+
+.tabs{
+    background:var(--panel);
+    border:1px solid var(--borde);
+    border-radius:16px;
+    padding:8px;
+    margin-bottom:20px;
+    box-shadow:var(--sombra);
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.tab-btn{
+    background:#eef2f7;
+    color:var(--primario);
+    margin:0;
+    border-radius:12px;
+}
+
+.tab-btn.activa{
+    background:var(--primario);
+    color:white;
+}
+
+.tab-panel{display:none;}
+.tab-panel.activo{display:block;}
+.hidden{display:none!important;}
+
+.grid-principal{
+    display:grid;
+    grid-template-columns:1.15fr .85fr;
+    gap:20px;
+    align-items:start;
+}
+
+.grid-secundaria{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    align-items:start;
+}
+
+.columna{
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+}
+
+.card{
+    background:var(--panel);
+    padding:20px;
+    border:1px solid var(--borde);
+    border-radius:16px;
+    box-shadow:var(--sombra);
+}
+
+.card h3{
+    margin:0 0 16px;
+    font-size:18px;
+    color:var(--primario);
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.card-centrada{text-align:center;}
+
+.form-producto{
+    display:grid;
+    grid-template-columns:1.2fr .7fr .7fr auto;
+    gap:10px;
+    align-items:center;
+}
+
+.form-usuario{
+    display:grid;
+    grid-template-columns:1fr 1fr .8fr 1fr auto;
+    gap:10px;
+    align-items:center;
+}
+
+.buscador{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    position: relative;
+}
+
+.buscador input{
+    flex:1;
+    padding: 10px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    font-size: 14px;
+    padding-right: 36px;
+}
+
+.btn-limpiar-busqueda {
+    position: absolute;
+    right: 10px;
+    background: #cbd5e1;
+    color: #475569;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    cursor: pointer;
+    font-weight: bold;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+.btn-limpiar-busqueda:hover {
+    background: #94a3b8;
+    color: white;
+}
+
+.productos{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(170px,1fr));
+    gap:14px;
+}
+
+.producto{
+    background:linear-gradient(145deg,#1d4ed8,#2563eb);
+    color:white;
+    padding:16px 12px;
+    border-radius:14px;
+    text-align:center;
+    box-shadow:0 8px 18px rgba(37,99,235,.22);
+    min-height:145px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+}
+
+.producto b{font-size:16px;}
+
+.stockbajo{
+    background:linear-gradient(145deg,#b45309,var(--naranjo));
+    box-shadow:0 8px 18px rgba(217,119,6,.22);
+}
+
+.sin-stock-card {
+    background: linear-gradient(145deg, #e2e8f0, #cbd5e1) !important;
+    color: #64748b !important;
+    box-shadow: none !important;
+}
+
+button{
+    border:none;
+    padding:9px 13px;
+    border-radius:10px;
+    cursor:pointer;
+    margin:3px;
+    font-weight:700;
+    transition:transform .1s, filter .2s, box-shadow .2s;
+}
+
+button:hover{
+    filter:brightness(.96);
+    box-shadow:0 6px 14px rgba(15,23,42,.12);
+}
+
+button:active{transform:translateY(1px);}
+
+button:disabled {
+    background: #cbd5e1 !important;
+    color: #94a3b8 !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.verde{background:var(--verde);color:white}
+.rojo{background:var(--rojo);color:white}
+.gris{background:var(--gris);color:white}
+.azul{background:var(--primario-2);color:white}
+
+.acciones{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:8px;
+}
+
+.usuario-activo-box{
+    background:var(--panel-suave);
+    border:1px solid var(--borde);
+    border-radius:14px;
+    padding:14px;
+    margin-bottom:14px;
+}
+
+.usuario-activo-box label{
+    display:block;
+    color:var(--muted);
+    font-size:13px;
+    margin-bottom:8px;
+    font-weight:bold;
+}
+
+.usuario-activo-box strong{
+    color:var(--primario);
+}
+
+#carrito{
+    background:var(--panel-suave);
+    border:1px dashed var(--borde);
+    border-radius:12px;
+    padding:12px;
+    min-height:54px;
+    line-height:2;
+    text-align:left;
+}
+
+.total{
+    margin-top:14px;
+    font-size:24px;
+    font-weight:bold;
+    color:var(--verde);
+    text-align:center;
+}
+
+.pago-box{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:10px;
+    max-width:360px;
+    margin:14px auto 0;
+}
+
+.pago-box select, .pago-box input {
+    padding: 10px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.table-wrap{
+    overflow:auto;
+    border:1px solid var(--borde);
+    border-radius:12px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+}
+
+th{
+    background:var(--primario);
+    color:white;
+    padding:10px;
+    text-align:left;
+    font-size:14px;
+}
+
+td{
+    border-bottom:1px solid var(--borde);
+    padding:9px 10px;
+    font-size:14px;
+}
+
+tr:nth-child(even) td{background:#f8fafc;}
+
+.caja-resumen{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:12px;
+    margin-bottom:16px;
+}
+
+.kpi{
+    background:var(--panel-suave);
+    border:1px solid var(--borde);
+    border-radius:14px;
+    padding:18px 14px;
+    text-align:center;
+}
+
+.kpi span{
+    display:block;
+    margin-top:6px;
+    font-size:26px;
+    font-weight:bold;
+    color:var(--primario);
+}
+
+.herramientas{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:10px;
+}
+
+.herramientas input[type="file"]{background:var(--panel-suave);}
+
+.nota{
+    color:var(--muted);
+    font-size:13px;
+    margin-top:10px;
+    line-height:1.5;
+}
+
+.alerta-suave{
+    background:#fff7ed;
+    border:1px solid #fed7aa;
+    color:#9a3412;
+    padding:12px;
+    border-radius:12px;
+    line-height:1.5;
+}
+
+.login-overlay{
+    position:fixed;
+    inset:0;
+    background:linear-gradient(135deg,#0f172a,#1e3a5f 55%,#2563eb);
+    z-index:1000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+}
+
+.login-box{
+    width:min(420px,100%);
+    background:white;
+    border-radius:20px;
+    box-shadow:0 30px 80px rgba(0,0,0,.25);
+    padding:28px;
+}
+
+.login-box h2{
+    margin:0 0 6px;
+    color:var(--primario);
+    font-size:26px;
+}
+
+.login-box p{
+    margin:0 0 20px;
+    color:var(--muted);
+    line-height:1.5;
+}
+
+.login-form{
+    display:grid;
+    gap:12px;
+}
+
+.login-form input, .form-producto input, .form-usuario input, .form-usuario select {
+    padding: 10px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.filtro-caja-container {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.filtro-caja-container input, .filtro-caja-container select {
+    padding: 10px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+@media(max-width:900px){
+    .grid-principal,.grid-secundaria{
+        grid-template-columns:1fr;
+    }
+    .form-producto,.form-usuario{
+        grid-template-columns:1fr;
+    }
+    .filtro-caja-container {
+        grid-template-columns: 1fr;
+    }
+    .hero{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+    .hero-actions{
+        justify-content:flex-start;
+    }
+    .badge{white-space:normal;}
+    .caja-resumen{grid-template-columns:1fr;}
+}
+
+.modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.45);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:9999;
+}
+.modal-card{
+    background:white;
+    padding:24px;
+    border-radius:16px;
+    width: min(400px, 90%);
+    box-shadow:0 20px 50px rgba(0,0,0,.25);
+    text-align:left;
+}
+.modal-card h3{margin-top:0; color: var(--primario); text-align: center;}
+.modal-form-group { margin-bottom: 12px; }
+.modal-form-group label { display:block; font-size: 13px; font-weight: bold; color: var(--muted); margin-bottom: 4px; }
+.modal-form-group input, .modal-form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<section id="loginScreen" class="login-overlay">
+    <div class="login-box">
+        <h2>Sistema de Ventas Sportiva</h2>
+        <p>Ingrese con su usuario para utilizar el sistema según su perfil.</p>
+        <div class="login-form">
+            <input id="loginUsuario" placeholder="Usuario" autocomplete="username">
+            <input id="loginClave" type="password" placeholder="Contraseña" autocomplete="current-password">
+            <button class="verde" onclick="iniciarSesion()">Ingresar</button>
+        </div>
+    </div>
+</section>
+
+<main class="app" id="appPrincipal">
+
+    <section class="hero">
+        <div>
+            <h1>🏆 Sistema de Ventas Sportiva</h1>
+            <p>Gestión simple de productos, carrito, ventas, usuarios y caja diaria.</p>
+        </div>
+        <div class="hero-actions">
+            <div class="badge">Usuario: <strong id="usuarioActivoBadge">Sin sesión</strong></div>
+            <div class="badge">Perfil: <strong id="perfilActivoBadge">Sin perfil</strong></div>
+            <button class="gris" onclick="cerrarSesion()">Cerrar sesión</button>
+        </div>
+    </section>
+
+    <nav class="tabs">
+        <button class="tab-btn activa" onclick="cambiarTab('ventas',this)">Ventas</button>
+        <button class="tab-btn solo-admin" onclick="cambiarTab('productosAdmin',this)">Productos</button>
+        <button class="tab-btn" onclick="cambiarTab('caja',this)">Caja</button>
+        <button class="tab-btn solo-admin" onclick="cambiarTab('usuarios',this)">Usuarios</button>
+        <button class="tab-btn solo-admin" onclick="cambiarTab('administracion',this)">Administración</button>
+    </nav>
+
+    <section id="tab-ventas" class="tab-panel activo">
+        <section class="grid-principal">
+            <div class="columna">
+                <div class="card">
+                    <h3>Buscar producto</h3>
+                    <div class="buscador">
+                        <input id="buscar" placeholder="Buscar por nombre de producto">
+                        <span id="btnLimpiar" class="btn-limpiar-busqueda" onclick="limpiarBuscador()">X</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Productos disponibles</h3>
+                    <div id="productos" class="productos"></div>
+                </div>
+            </div>
+
+            <div class="columna">
+                <div class="card">
+                    <h3>Carrito</h3>
+                    <div class="usuario-activo-box">
+                        <label>Venta operada por</label>
+                        <strong id="usuarioVentaActual">Sin sesión</strong>
+                    </div>
+                    <div id="carrito"></div>
+                    <div class="total">Total $<span id="total">0</span></div>
+                    <div class="pago-box">
+                        <select id="pago">
+			                <option value="Efectivo">Efectivo</option>
+    			            <option value="Débito">Débito</option>
+       			            <option value="Crédito">Crédito</option>
+			            </select>
+                        <input id="Débito" placeholder="Número Débito" style="display:none">
+			            <input id="clienteCredito" placeholder="Nombre cliente crédito" style="display:none">
+                    </div>
+                    <br>
+                    <div class="acciones">
+                        <button id="btnGenerarVale" class="verde" onclick="vender()" disabled>Generar vale</button>
+                        <button class="gris" onclick="cancelarCarrito()">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <section id="tab-productosAdmin" class="tab-panel">
+        <section class="columna">
+            <div class="card card-centrada">
+                <h3>Agregar producto</h3>
+                <div class="form-producto">
+                    <input id="nombre" placeholder="Producto">
+                    <input id="precio" type="number" placeholder="Precio">
+                    <input id="stock" type="number" placeholder="Stock">
+                    <button class="verde" onclick="agregarProducto()">Agregar</button>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Inventario</h3>
+                <div class="table-wrap">
+                    <table id="tablaInventario"></table>
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <section id="tab-caja" class="tab-panel">
+        <section class="columna">
+            <div class="card">
+                <h3>Caja</h3>
+                <div class="caja-resumen">
+                    <div class="kpi">Efectivo<span>$<span id="efectivo">0</span></span></div>
+                    <div class="kpi">Débito<span>$<span id="transfer">0</span></span></div>
+                    <div class="kpi">Crédito<span>$<span id="credito">0</span></span></div>
+                    <div class="kpi">Ventas<span id="cantidadVentas">0</span></div>
+                    <div class="kpi">Total<span>$<span id="general">0</span></span></div>
+                </div>
+                <div class="acciones">
+                    <button onclick="exportarVentas()" class="azul solo-admin">Exportar ventas CSV</button>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Registro de ventas</h3>
+                
+                <div class="filtro-caja-container">
+		            <input id="buscarDetalleVenta" placeholder="Buscar por vale, cliente o nro Débito...">
+                    <select id="filtroTipoPago" onchange="mostrarVentas()">
+                        <option value="TODOS">🔍 Mostrar todos los medios de pago</option>
+                        <option value="Débito">💳 Solo Débitos</option>
+                        <option value="Crédito">📋 Solo Créditos (Pendientes y Pagados)</option>
+                        <option value="Efectivo">💵 Solo Efectivo</option>
+                    </select>
+                </div>
+
+		        <div class="table-wrap">
+   	 		        <table id="tablaVentas"></table>
+		        </div>
+            </div>
+        </section>
+    </section>
+
+    <section id="tab-usuarios" class="tab-panel">
+        <section class="grid-secundaria">
+            <div class="columna">
+                <div class="card">
+                    <h3>Crear usuario</h3>
+                    <div class="form-usuario">
+                        <input id="nuevoUsuario" placeholder="Nombre visible">
+                        <input id="nuevoLogin" placeholder="Usuario de acceso">
+                        <select id="nuevoRol">
+                            <option value="Usuario estándar">Usuario estándar</option>
+                            <option value="Administrador">Administrador</option>
+                        </select>
+                        <input id="nuevaClave" type="password" placeholder="Contraseña">
+                        <button class="verde" onclick="crearUsuario()">Crear</button>
+                    </div>
+                    <p class="nota">Administrador: acceso total. Usuario estándar: puede vender y ver la pestaña Caja.</p>
+                </div>
+                <div class="card">
+                    <h3>Usuarios registrados</h3>
+                    <div class="table-wrap">
+                        <table id="tablaUsuarios"></table>
+                    </div>
+                </div>
+            </div>
+            <div class="columna">
+                <div class="card">
+                    <h3>Bitácora de uso</h3>
+                    <div class="table-wrap">
+                        <table id="tablaUso"></table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <section id="tab-administracion" class="tab-panel">
+        <section class="grid-secundaria">
+            <div class="columna">
+                <div class="card">
+                    <h3>Respaldo y restauración</h3>
+                    <div class="acciones">
+                        <button onclick="backupSistema()" class="verde">Respaldar sistema JSON</button>
+                        <button onclick="document.getElementById('backupJson').click()" class="gris">Cargar backup JSON</button>
+                        <input id="backupJson" type="file" accept=".json,application/json" style="display:none">
+                    </div>
+                    <p class="nota">El respaldo incluye productos, ventas, usuarios, usuario de sesión y bitácora de uso.</p>
+                </div>
+                <div class="card">
+                    <h3>Importar productos CSV</h3>
+                    <div class="herramientas">
+                        <input id="importar" type="file" accept=".csv,text/csv">
+                    </div>
+                    <p class="nota">Formato esperado: nombre,precio,stock. Esta carga suma productos al inventario actual.</p>
+                </div>
+            </div>
+            <div class="columna">
+                <div class="card">
+                    <h3>Reiniciar sistema</h3>
+                    <div class="alerta-suave">
+                        Esta acción borra productos, ventas, usuarios y bitácora de uso desde este navegador. Después del reinicio se vuelve a crear el usuario administrador inicial.
+                    </div>
+                    <br>
+                    <div class="acciones">
+                        <button onclick="resetSistema()" class="rojo">Reiniciar sistema</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </section>
+
+</main>
+
+<!-- MODAL INTEGRADO: PAGO DE CRÉDITO -->
+<div id="modalCredito" class="modal-overlay">
+  <div class="modal-card">
+    <h3>Procesar Pago de Crédito</h3>
+    <p style="text-align:center; margin-top:-8px; color:var(--muted); font-size:14px;">
+        Cliente: <strong id="lblModalCliente">-</strong> | Total: <strong id="lblModalMonto">-</strong>
+    </p>
+    
+    <div class="modal-form-group">
+        <label for="modalMedioPago">Medio de Pago</label>
+        <select id="modalMedioPago" onchange="cambiarInputsModalCredito()">
+            <option value="Efectivo">💵 Efectivo</option>
+            <option value="Débito">💳 Débito</option>
+        </select>
+    </div>
+
+    <div class="modal-form-group">
+        <label id="lblModalDetalle" for="modalDetallePago">Comentario / Nota</label>
+        <input id="modalDetallePago" placeholder="Ej: Pago exacto en caja">
+    </div>
+    <br>
+    <div class="acciones">
+        <button class="verde" onclick="confirmarPagoCredito()">Confirmar Pago</button>
+        <button class="gris" onclick="cerrarModalCredito()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDICIÓN DE PRODUCTOS -->
+<div id="modalEditarProducto" class="modal-overlay">
+  <div class="modal-card">
+    <h3>Editar Producto</h3>
+    <input type="hidden" id="editId">
+    
+    <div class="modal-form-group">
+        <label for="editNombre">Nombre del Producto</label>
+        <input id="editNombre" placeholder="Ej: Camiseta Oficial">
+    </div>
+    
+    <div class="modal-form-group">
+        <label for="editPrecio">Precio ($)</label>
+        <input id="editPrecio" type="number" placeholder="Ej: 19990">
+    </div>
+    
+    <div class="modal-form-group">
+        <label for="editStock">Cantidad en Stock</label>
+        <input id="editStock" type="number" placeholder="Ej: 50">
+    </div>
+    <br>
+    <div class="acciones">
+        <button class="verde" onclick="guardarEdicionProducto()">Guardar Cambios</button>
+        <button class="gris" onclick="cerrarModalEditar()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+let productos=JSON.parse(localStorage.getItem("productos"))||[]
+let ventas=JSON.parse(localStorage.getItem("ventas"))||[]
+let usuarios=JSON.parse(localStorage.getItem("usuarios"))||[]
+let registrosUso=JSON.parse(localStorage.getItem("registrosUso"))||[]
+let usuarioSesionId=localStorage.getItem("usuarioSesionId")||""
+let carrito=[]
+
+function guardar(){
+    localStorage.setItem("productos",JSON.stringify(productos))
+    localStorage.setItem("ventas",JSON.stringify(ventas))
+    localStorage.setItem("usuarios",JSON.stringify(usuarios))
+    localStorage.setItem("registrosUso",JSON.stringify(registrosUso))
+    localStorage.setItem("usuarioSesionId",usuarioSesionId)
+}
+
+function limpiarHTML(texto){
+    return String(texto||"").replace(/[&<>"']/g,function(c){
+        return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]
+    })
+}
+
+function normalizarLogin(texto){
+    return String(texto||"").trim().toLowerCase().replace(/\s+/g,".")
+}
+
+function crearIdProducto(){
+    return "prod-"+Date.now()+"-"+Math.random().toString(16).slice(2)
+}
+
+function normalizarProductos(){
+    if(!Array.isArray(productos))productos=[]
+    let cambio=false
+    productos.forEach(function(p,index){
+        if(!p.id){
+            p.id=crearIdProducto()+"-"+index
+            cambio=true
+        }
+        p.nombre=String(p.nombre||"").trim()
+        p.precio=Number(p.precio)||0
+        p.stock=Number(p.stock)||0
+    })
+    if(cambio)guardar()
+}
+
+function asegurarUsuarioInicial(){
+    if(!Array.isArray(usuarios))usuarios=[]
+    usuarios.forEach(function(u,index){
+        if(!u.id)u.id=String(Date.now()+index)
+        if(!u.nombre)u.nombre="Usuario"
+        if(!u.login)u.login=normalizarLogin(u.nombre)
+        if(!u.clave)u.clave="1234"
+        if(u.rol!=="Administrador" && u.rol!=="Usuario estándar")u.rol="Usuario estándar"
+        if(!u.fecha)u.fecha=new Date().toLocaleString()
+    })
+    let existeAdminValido=usuarios.some(function(u){
+        return normalizarLogin(u.login)==="admin" && String(u.clave)==="1234" && u.rol==="Administrador"
+    })
+    if(!existeAdminValido){
+        usuarios.unshift({
+            id:"admin-inicial-"+Date.now(),
+            nombre:"Administrador",
+            login:"admin",
+            clave:"1234",
+            rol:"Administrador",
+            fecha:new Date().toLocaleString()
+        })
+        registrarUso("Usuario administrador inicial disponible","Sistema")
+    }
+    guardar()
+}
+
+function obtenerUsuarioSesion(){
+    return usuarios.find(u=>String(u.id)===String(usuarioSesionId))||null
+}
+
+function esAdministrador(){
+    let u=obtenerUsuarioSesion()
+    return !!(u && u.rol==="Administrador")
+}
+
+function exigirSesion(){
+    if(!obtenerUsuarioSesion()){
+        alert("Debe iniciar sesión")
+        return false
+    }
+    return true
+}
+
+function exigirAdmin(){
+    if(!exigirSesion())return false
+    if(!esAdministrador()){
+        alert("Acceso permitido solo para administrador")
+        cambiarTab('ventas',document.querySelector(".tab-btn"))
+        return false
+    }
+    return true
+}
+
+function nombreUsuarioSesion(){
+    let u=obtenerUsuarioSesion()
+    return u?u.nombre:"Sin sesión"
+}
+
+function registrarUso(accion,usuario){
+    registrosUso.unshift({
+        fecha:new Date().toLocaleString(),
+        usuario:usuario||nombreUsuarioSesion(),
+        accion
+    })
+    if(registrosUso.length>300){
+        registrosUso=registrosUso.slice(0,300)
+    }
+}
+
+function iniciarSesion(){
+    let login=normalizarLogin(document.getElementById("loginUsuario").value)
+    let clave=document.getElementById("loginClave").value
+
+    if(!login || !clave){
+        alert("Ingrese usuario y contraseña")
+        return
+    }
+    let usuario=usuarios.find(u=>normalizarLogin(u.login)===login && String(u.clave)===String(clave))
+    if(!usuario){
+        alert("Usuario o contraseña incorrectos")
+        return
+    }
+    usuarioSesionId=usuario.id
+    registrarUso("Inicio de sesión",usuario.nombre)
+    guardar()
+
+    document.getElementById("loginUsuario").value=""
+    document.getElementById("loginClave").value=""
+    aplicarPermisos()
+    refrescarPantalla()
+}
+
+function cerrarSesion(){
+    let u=obtenerUsuarioSesion()
+    if(u)registrarUso("Cierre de sesión",u.nombre)
+    usuarioSesionId=""
+    carrito=[]
+    guardar()
+    mostrarCarrito()
+    aplicarPermisos()
+}
+
+function aplicarPermisos(){
+    let u=obtenerUsuarioSesion()
+    let loginScreen=document.getElementById("loginScreen")
+    let app=document.getElementById("appPrincipal")
+
+    if(!u){
+        loginScreen.style.display="flex"
+        app.classList.add("hidden")
+        return
+    }
+    loginScreen.style.display="none"
+    app.classList.remove("hidden")
+
+    document.getElementById("usuarioActivoBadge").innerText=u.nombre
+    document.getElementById("perfilActivoBadge").innerText=u.rol
+    document.getElementById("usuarioVentaActual").innerText=u.nombre+" - "+u.rol
+
+    document.querySelectorAll(".solo-admin").forEach(function(el){
+        el.style.display=esAdministrador()?"inline-block":"none"
+    })
+
+    if(!esAdministrador()){
+        let panelActivo=document.querySelector(".tab-panel.activo")
+        if(panelActivo && !["tab-ventas","tab-caja"].includes(panelActivo.id)){
+            cambiarTab('ventas',document.querySelector(".tab-btn"))
+        }
+    }
+}
+
+function refrescarPantalla(){
+    mostrarProductos(document.getElementById("buscar").value)
+    mostrarInventario()
+    mostrarCarrito()
+    mostrarVentas()
+    actualizarCaja()
+    mostrarUsuarios()
+    aplicarPermisos()
+}
+
+function cambiarTab(nombre,boton){
+    if(!["ventas","caja"].includes(nombre) && !esAdministrador()){
+        alert("Su perfil solo permite operar ventas y ver caja")
+        return
+    }
+    document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("activo"))
+    document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("activa"))
+
+    document.getElementById("tab-"+nombre).classList.add("activo")
+    if(boton)boton.classList.add("activa")
+}
+
+function mostrarUsuarios(){
+    let tablaUsuarios=document.getElementById("tablaUsuarios")
+    if(tablaUsuarios){
+        tablaUsuarios.innerHTML=`<tr><th>Nombre</th><th>Usuario</th><th>Perfil</th><th>Creado</th><th>Acción</th></tr>`
+        if(usuarios.length===0){
+            tablaUsuarios.innerHTML+=`<tr><td colspan="5">No existen usuarios registrados.</td></tr>`
+        }else{
+            usuarios.forEach(u=>{
+                tablaUsuarios.innerHTML+=`
+                <tr>
+                <td>${limpiarHTML(u.nombre)}</td>
+                <td>${limpiarHTML(u.login)}</td>
+                <td>${limpiarHTML(u.rol)}</td>
+                <td>${limpiarHTML(u.fecha)}</td>
+                <td>
+                <button class="gris" onclick="cambiarClaveUsuario('${limpiarHTML(u.id)}')">Cambiar clave</button>
+                <button class="rojo" onclick="eliminarUsuario('${limpiarHTML(u.id)}')">Eliminar</button>
+                </td>
+                </tr>`
+            })
+        }
+    }
+
+    let tablaUso=document.getElementById("tablaUso")
+    if(tablaUso){
+        tablaUso.innerHTML=`<tr><th>Fecha</th><th>Usuario</th><th>Registro</th></tr>`
+        if(registrosUso.length===0){
+            tablaUso.innerHTML+=`<tr><td colspan="3">Sin registros de uso.</td></tr>`
+        }else{
+            registrosUso.forEach(r=>{
+                tablaUso.innerHTML+=`<tr><td>${limpiarHTML(r.fecha)}</td><td>${limpiarHTML(r.usuario)}</td><td>${limpiarHTML(r.accion)}</td></tr>`
+            })
+        }
+    }
+}
+
+function crearUsuario(){
+    if(!exigirAdmin())return
+    let nombre=document.getElementById("nuevoUsuario").value.trim()
+    let login=normalizarLogin(document.getElementById("nuevoLogin").value)
+    let rol=document.getElementById("nuevoRol").value
+    let clave=document.getElementById("nuevaClave").value
+
+    if(!nombre || !login || !clave){
+        alert("Ingrese nombre, usuario de acceso y contraseña")
+        return
+    }
+    if(usuarios.some(u=>normalizarLogin(u.login)===login)){
+        alert("Ese usuario de acceso ya existe")
+        return
+    }
+
+    usuarios.push({
+        id:String(Date.now()),
+        nombre, login, clave, rol,
+        fecha:new Date().toLocaleString()
+    })
+    registrarUso("Usuario creado: "+nombre+" / perfil: "+rol)
+    guardar()
+    mostrarUsuarios()
+
+    document.getElementById("nuevoUsuario").value=""
+    document.getElementById("nuevoLogin").value=""
+    document.getElementById("nuevaClave").value=""
+    document.getElementById("nuevoUsuario").focus()
+}
+
+function cambiarClaveUsuario(id){
+    if(!exigirAdmin())return
+    let u=usuarios.find(x=>String(x.id)===String(id))
+    if(!u)return
+    let nueva=prompt("Nueva contraseña para "+u.nombre)
+    if(!nueva)return
+    u.clave=nueva
+    registrarUso("Contraseña modificada para usuario: "+u.nombre)
+    guardar()
+    mostrarUsuarios()
+    alert("Contraseña actualizada")
+}
+
+function eliminarUsuario(id){
+    if(!exigirAdmin())return
+    let u=usuarios.find(x=>String(x.id)===String(id))
+    if(!u)return
+    if(String(usuarioSesionId)===String(id)){
+        alert("No puede eliminar el usuario que tiene la sesión iniciada")
+        return
+    }
+    if(u.rol==="Administrador" && usuarios.filter(x=>x.rol==="Administrador").length<=1){
+        alert("No puede eliminar el único administrador")
+        return
+    }
+    if(!confirm("Eliminar usuario "+u.nombre+"?"))return
+    usuarios=usuarios.filter(x=>String(x.id)!==String(id))
+    registrarUso("Usuario eliminado: "+u.nombre)
+    guardar()
+    mostrarUsuarios()
+}
+
+/* MEJORA 1: AUTOFOCUS INTELIGENTE AL CAMBIAR MEDIO DE PAGO */
+document.getElementById("pago").addEventListener("change",function(){
+    let Débito=document.getElementById("Débito")
+    let clienteCredito=document.getElementById("clienteCredito")
+
+    if(this.value==="Débito"){
+        Débito.style.display="block"
+        clienteCredito.style.display="none"
+        clienteCredito.value=""
+        setTimeout(() => Débito.focus(), 50)
+    } else if(this.value==="Crédito"){
+        Débito.style.display="none"
+        Débito.value=""
+        clienteCredito.style.display="block"
+        setTimeout(() => clienteCredito.focus(), 50)
+    } else {
+        Débito.style.display="none"; Débito.value=""
+        clienteCredito.style.display="none"; clienteCredito.value=""
+    }
+})
+
+/* MEJORA 2: DETECCIÓN DE TEXTO PARA MOSTRAR/OCULTAR BOTÓN 'X' Y TECLA ESCAPE */
+document.getElementById("buscar").addEventListener("keyup",function(e){
+    if (e.key === "Escape") {
+        limpiarBuscador()
+        return
+    }
+    let btn = document.getElementById("btnLimpiar")
+    btn.style.display = this.value.length > 0 ? "flex" : "none"
+    mostrarProductos(this.value)
+})
+
+function limpiarBuscador() {
+    let input = document.getElementById("buscar")
+    input.value = ""
+    document.getElementById("btnLimpiar").style.display = "none"
+    mostrarProductos("")
+    input.focus()
+}
+
+document.getElementById("buscarDetalleVenta").addEventListener("keyup",function(){
+    mostrarVentas()
+})
+
+document.getElementById("stock").addEventListener("keypress",function(e){
+    if(e.key==="Enter") agregarProducto()
+})
+
+document.getElementById("loginClave").addEventListener("keypress",function(e){
+    if(e.key==="Enter") iniciarSesion()
+})
+
+function agregarProducto(){
+    if(!exigirAdmin())return
+    let nombre=document.getElementById("nombre").value.trim()
+    let precio=Number(document.getElementById("precio").value)
+    let stock=Number(document.getElementById("stock").value)
+
+    if(!nombre || precio<=0){
+        alert("Ingrese datos válidos para el producto")
+        return
+    }
+
+    productos.push({id:crearIdProducto(),nombre,precio,stock})
+    registrarUso("Producto agregado: "+nombre)
+    guardar()
+
+    refrescarPantalla()
+
+    document.getElementById("nombre").value=""
+    document.getElementById("precio").value=""
+    document.getElementById("stock").value=""
+    document.getElementById("nombre").focus()
+}
+
+function eliminarProductoPorId(id){
+    if(!exigirAdmin())return
+    let index=productos.findIndex(p=>String(p.id)===String(id))
+    if(index<0) return
+
+    let producto=productos[index]
+    if(!confirm("¿Eliminar del inventario: "+producto.nombre+"?"))return
+
+    productos.splice(index,1)
+    carrito=carrito.filter(c=>String(c.producto_id)!==String(id))
+
+    registrarUso("Producto eliminado del inventario: "+producto.nombre)
+    guardar()
+    refrescarPantalla()
+}
+
+function abrirModalEditar(id) {
+    if(!exigirAdmin())return
+    let p = productos.find(x => String(x.id) === String(id))
+    if(!p) return
+
+    document.getElementById("editId").value = p.id
+    document.getElementById("editNombre").value = p.nombre
+    document.getElementById("editPrecio").value = p.precio
+    document.getElementById("editStock").value = p.stock
+    
+    document.getElementById("modalEditarProducto").style.display = "flex"
+}
+
+function cerrarModalEditar() {
+    document.getElementById("modalEditarProducto").style.display = "none"
+}
+
+function guardarEdicionProducto() {
+    if(!exigirAdmin())return
+    let id = document.getElementById("editId").value
+    let nombre = document.getElementById("editNombre").value.trim()
+    let precio = Number(document.getElementById("editPrecio").value)
+    let stock = Number(document.getElementById("editStock").value)
+
+    if(!nombre || precio <= 0 || stock < 0) {
+        alert("Verifique que los campos sean válidos.")
+        return
+    }
+
+    let p = productos.find(x => String(x.id) === String(id))
+    if(p) {
+        let cambios = []
+        if(p.nombre !== nombre) cambios.push(`Nombre: ${p.nombre} -> ${nombre}`)
+        if(p.precio !== precio) cambios.push(`Precio: $${p.precio} -> $${precio}`)
+        if(p.stock !== stock) cambios.push(`Stock: ${p.stock} -> ${stock}`)
+
+        if(cambios.length > 0) {
+            p.nombre = nombre
+            p.precio = precio
+            p.stock = stock
+            
+            carrito.forEach(item => {
+                if(String(item.producto_id) === String(id)) {
+                    item.nombre = nombre
+                    item.precio = precio
+                }
+            })
+
+            registrarUso("Producto modificado (" + p.nombre + "): " + cambios.join(", "))
+            guardar()
+            refrescarPantalla()
+        }
+    }
+    cerrarModalEditar()
+}
+
+/* MEJORA 3 (PARTE A): BLOQUEAR VISUALMENTE BOTÓN AGREGAR SI NO HAY STOCK */
+function mostrarProductos(filtro=""){
+    let cont=document.getElementById("productos")
+    cont.innerHTML=""
+
+    if(productos.length===0){
+        cont.innerHTML=`<div class="nota">No existen productos registrados.</div>`
+        return
+    }
+
+    productos.forEach((p,i)=>{
+        if(!p.nombre.toLowerCase().includes(filtro.toLowerCase()))return
+        
+        let esInvalido = p.stock <= 0
+        let clase = esInvalido ? "producto sin-stock-card" : (p.stock<=5 ? "producto stockbajo" : "producto")
+        let textoBoton = esInvalido ? "Agotado" : "Agregar"
+        let deshabilitado = esInvalido ? "disabled" : ""
+
+        let botonesAdmin = esAdministrador() ? `
+            <div style="margin-top:6px; display:flex; gap:4px; justify-content:center;">
+                <button class="azul" style="padding:5px 8px; font-size:12px;" onclick="abrirModalEditar('${p.id}')">Editar</button>
+                <button class="rojo" style="padding:5px 8px; font-size:12px;" onclick="eliminarProductoPorId('${p.id}')">X</button>
+            </div>
+        ` : ""
+
+        cont.innerHTML+=`
+        <div class="${clase}">
+            <b>${limpiarHTML(p.nombre)}</b>
+            <span>$${p.precio}</span>
+            <small>${esInvalido ? "Sin unidades" : "Stock " + p.stock}</small>
+            <button style="margin-top:8px;" onclick="agregarCarrito(${i})" ${deshabilitado}>${textoBoton}</button>
+            ${botonesAdmin}
+        </div>`
+    })
+}
+
+function mostrarInventario(){
+    let tabla=document.getElementById("tablaInventario")
+    if(!tabla)return
+
+    tabla.innerHTML=`<tr><th>Producto</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acción</th></tr>`
+    if(productos.length===0){
+        tabla.innerHTML+=`<tr><td colspan="5">No existen productos registrados.</td></tr>`
+        return
+    }
+
+    productos.forEach((p)=>{
+        let estado=p.stock<=0?"Sin stock":(p.stock<=5?"Stock bajo":"Disponible")
+        tabla.innerHTML+=`
+        <tr>
+        <td>${limpiarHTML(p.nombre)}</td>
+        <td>$${p.precio}</td>
+        <td>${p.stock}</td>
+        <td>${estado}</td>
+        <td>
+            <button class="azul" onclick="abrirModalEditar('${p.id}')">Editar</button>
+            <button class="rojo" onclick="eliminarProductoPorId('${p.id}')">Eliminar</button>
+        </td>
+        </tr>`
+    })
+}
+
+function agregarCarrito(i){
+    if(!exigirSesion())return
+    let p=productos[i]
+    if(p.stock<=0){ alert("Sin stock disponible física ni digitalmente."); return }
+
+    let item=carrito.find(x=>String(x.producto_id)===String(p.id))
+    if(item){
+        if(item.cantidad>=p.stock){ alert("No puedes agregar más unidades de las disponibles en el stock."); return }
+        item.cantidad++
+    }else{
+        carrito.push({producto_id:p.id,nombre:p.nombre,precio:p.precio,cantidad:1})
+    }
+    mostrarCarrito()
+}
+
+/* MEJORA 3 (PARTE B): CONTROLAR EL BOTÓN GENERAR VALE DEPENDIENDO DEL CARRITO */
+function mostrarCarrito(){
+    let cont=document.getElementById("carrito")
+    cont.innerHTML=""
+    let total=0
+
+    carrito.forEach((c,i)=>{
+        let sub=c.precio*c.cantidad
+        total+=sub
+        cont.innerHTML+=`
+        ${limpiarHTML(c.nombre)} x${c.cantidad} $${sub}
+        <button onclick="cambiar(${i},-1)">-</button>
+        <button onclick="cambiar(${i},1)">+</button>
+        <br>`
+    })
+    document.getElementById("total").innerText=total
+    
+    // Bloqueo duro del botón si no hay nada que cobrar
+    document.getElementById("btnGenerarVale").disabled = (carrito.length === 0)
+}
+
+function cambiar(i,d){
+    let c = carrito[i]
+    let p = productos.find(x => String(x.id) === String(c.producto_id))
+    
+    if(d > 0 && p && c.cantidad >= p.stock) {
+        alert("Stock máximo alcanzado para este producto.")
+        return
+    }
+    
+    c.cantidad+=d
+    if(c.cantidad<=0) carrito.splice(i,1)
+    mostrarCarrito()
+}
+
+function cancelarCarrito(){ carrito=[]; mostrarCarrito() }
+
+function vender(){
+    if(!exigirSesion() || carrito.length===0)return
+    let usuario=obtenerUsuarioSesion()
+    if(!confirm("¿Confirmar venta?"))return
+
+    let pago=document.getElementById("pago").value
+    let trans=document.getElementById("Débito").value
+    let clienteCredito=document.getElementById("clienteCredito").value
+
+    if(pago==="Crédito" && !clienteCredito.trim()){
+        alert("Debe ingresar el nombre del cliente")
+        return
+    }
+
+    for(let c of carrito){
+        let p=productos.find(x=>String(x.id)===String(c.producto_id))
+        if(!p || p.stock < c.cantidad){ alert("Stock insuficiente o producto inexistente: "+c.nombre); return }
+    }
+
+    let total=0
+    carrito.forEach(c=>{
+        let p=productos.find(x=>String(x.id)===String(c.producto_id))
+        p.stock-=c.cantidad
+        total+=c.precio*c.cantidad
+    })
+
+    let venta={
+        vale:ventas.length+1,
+        items:[...carrito],
+        total, pago, trans, clienteCredito,
+        estadoCredito:pago==="Crédito" ? "Pendiente" : "",
+        medioPagoCredito:"", detallePagoCredito:"", fechaPagoCredito:"",
+        fecha:new Date().toLocaleString(),
+        usuario:usuario.nombre, usuario_id:usuario.id, perfil:usuario.rol
+    }
+
+    ventas.push(venta)
+    registrarUso("Venta generada. Vale "+venta.vale,usuario.nombre)
+    guardar()
+    imprimirVale(venta)
+
+    carrito=[]
+    document.getElementById("Débito").value=""
+    document.getElementById("clienteCredito").value=""
+    refrescarPantalla()
+}
+
+function imprimirVale(v){
+    let items = "";
+    v.items.forEach(i => { items += `${limpiarHTML(i.nombre)} x${i.cantidad}<br>`; })
+
+    let w = window.open("", "", "width=400,height=600")
+    w.document.write(`
+    <html>
+    <head>
+        <title>Vale</title>
+        <style>
+            @page{ size:58mm auto; margin:0; }
+            body{ width:48mm; margin:0; padding:2mm; font-family:monospace; font-size:12px; text-align:center; }
+            hr{ border:none; border-top:1px dashed #000; }
+        </style>
+    </head>
+    <body>
+        <h3>VALE RETIRO</h3>
+        Vale ${v.vale}<br>
+        Usuario: ${limpiarHTML(v.usuario||"Sin registro")}<br>
+        Perfil: ${limpiarHTML(v.perfil||"Sin registro")}<hr>
+        ${items}<hr>
+        TOTAL $${v.total}<br>
+        ${limpiarHTML(v.pago)}<br>
+	    ${v.trans ? "Transf: " + limpiarHTML(v.trans) + "<br>" : ""}
+	    ${v.clienteCredito ? "Cliente: " + limpiarHTML(v.clienteCredito) : ""}
+        <br><br>${limpiarHTML(v.fecha)}
+    </body>
+    </html>
+    `)
+    w.document.close()
+    setTimeout(() => { w.focus(); w.print(); w.close(); }, 500)
+}
+
+function verVale(v){
+    let items=""
+    v.items.forEach(i=>{ items+=`${i.nombre} x${i.cantidad}<br>` })
+
+    let w=window.open("","_blank","width=500,height=700")
+    w.document.write(`
+    <html>
+    <head><title>Vista previa vale</title></head>
+    <body style="font-family:Arial;padding:20px">
+        <h2>VALE RETIRO</h2>
+        <p><b>Vale:</b> ${v.vale}</p>
+        <p><b>Usuario:</b> ${v.usuario}</p>
+        <p><b>Perfil:</b> ${v.perfil}</p><hr>
+        ${items}<hr>
+        <p><b>Total:</b> $${v.total}</p>
+        <p><b>Pago:</b> ${v.pago}</p>
+        ${v.trans ? `<p><b>Débito:</b> ${v.trans}</p>` : ""}
+        ${v.clienteCredito ? `<p><b>Cliente crédito:</b> ${v.clienteCredito}</p>` : ""}
+        ${v.estadoCredito ? `<p><b>Estado crédito:</b> ${v.estadoCredito}</p>` : ""}
+        ${v.fechaPagoCredito ? `<p><b>Fecha pago:</b> ${v.fechaPagoCredito}</p>` : ""}
+        ${v.medioPagoCredito ? `<p><b>Medio pago:</b> ${v.medioPagoCredito}</p>` : ""}
+        ${v.detallePagoCredito ? `<p><b>Comentario:</b> ${v.detallePagoCredito}</p>` : ""}
+        <p><b>Fecha:</b> ${v.fecha}</p>
+    </body>
+    </html>
+    `)
+    w.document.close()
+}
+
+let creditoPendienteIndex=null
+
+function marcarCreditoPagado(i){
+    creditoPendienteIndex=i
+    let v = ventas[i]
+    
+    document.getElementById("lblModalCliente").innerText = v.clienteCredito
+    document.getElementById("lblModalMonto").innerText = "$" + v.total
+    
+    document.getElementById("modalMedioPago").value = "Efectivo"
+    document.getElementById("modalDetallePago").value = ""
+    cambiarInputsModalCredito()
+
+    document.getElementById("modalCredito").style.display="flex"
+}
+
+function cambiarInputsModalCredito() {
+    let medio = document.getElementById("modalMedioPago").value
+    let lbl = document.getElementById("lblModalDetalle")
+    let input = document.getElementById("modalDetallePago")
+    
+    if(medio === "Débito") {
+        lbl.innerText = "Número de Débito (Obligatorio)"
+        input.placeholder = "Ej: Transf. N° 48293"
+    } else {
+        lbl.innerText = "Comentario / Nota (Opcional)"
+        input.placeholder = "Ej: Pago exacto en caja"
+    }
+}
+
+function cerrarModalCredito(){
+    creditoPendienteIndex=null
+    document.getElementById("modalCredito").style.display="none"
+}
+
+function confirmarPagoCredito(){
+    if(creditoPendienteIndex===null)return
+    
+    let medio = document.getElementById("modalMedioPago").value
+    let detalle = document.getElementById("modalDetallePago").value.trim()
+
+    if(medio === "Débito" && !detalle) {
+        alert("Por favor ingrese el número o comprobante de la Débito.")
+        return
+    }
+
+    let v = ventas[creditoPendienteIndex]
+    v.estadoCredito="Pagado"
+    v.medioPagoCredito=medio
+    v.detallePagoCredito=detalle || "Sin observaciones"
+    v.fechaPagoCredito=new Date().toLocaleString()
+
+    registrarUso(`Crédito de ${v.clienteCredito} marcado como Pagado (${medio})`)
+    guardar()
+    cerrarModalCredito()
+    refrescarPantalla()
+}
+
+function mostrarVentas(){
+    let tabla=document.getElementById("tablaVentas")
+    if(!tabla)return
+    
+    let filtroTexto=document.getElementById("buscarDetalleVenta")?.value.toLowerCase().trim() || ""
+    let filtroMetodo=document.getElementById("filtroTipoPago").value
+
+    tabla.innerHTML=`<tr><th>Vale</th><th>Total</th><th>Pago</th><th>Detalle</th><th>Estado Crédito</th><th>Usuario</th><th>Perfil</th><th>Acción</th></tr>`
+    if(ventas.length===0){
+        tabla.innerHTML+=`<tr><td colspan="8">No existen ventas registradas.</td></tr>`
+        return
+    }
+
+    let ventasFiltradas = ventas.filter((v) => {
+        if (filtroMetodo !== "TODOS" && v.pago !== filtroMetodo) {
+            return false
+        }
+        let detalle = (v.trans || v.clienteCredito || "").toLowerCase()
+        let valeStr = String(v.vale)
+        return !filtroTexto || valeStr.includes(filtroTexto) || detalle.includes(filtroTexto)
+    })
+
+    if(ventasFiltradas.length === 0){
+        tabla.innerHTML+=`<tr><td colspan="8">Ninguna venta coincide con los criterios de búsqueda.</td></tr>`
+        return
+    }
+
+    ventasFiltradas.forEach((v)=>{
+        let indexOriginal = ventas.findIndex(x => x.vale === v.vale)
+        let detalle=v.trans || v.clienteCredito || ""
+
+        let accion=esAdministrador()?`
+            ${v.pago==="Crédito" && v.estadoCredito==="Pendiente" ? `<button class="verde" onclick="marcarCreditoPagado(${indexOriginal})">Pagado</button>` : ""}
+            <button onclick="verVale(ventas[${indexOriginal}])">Ver</button>
+            <button onclick="imprimirVale(ventas[${indexOriginal}])">Reimprimir</button>
+            <button class="rojo" onclick="anularVenta(${indexOriginal})">Anular</button>
+        `:"-"
+
+        tabla.innerHTML+=`
+        <tr>
+        <td>${v.vale}</td>
+        <td>$${v.total}</td>
+        <td>${limpiarHTML(v.pago)}</td>
+        <td>${limpiarHTML(detalle||"-")}</td>
+        <td>${limpiarHTML(v.estadoCredito||"-")}${v.medioPagoCredito ? "<br><small>"+limpiarHTML(v.medioPagoCredito)+"</small>" : ""}</td>
+        <td>${limpiarHTML(v.usuario||"Sin registro")}</td>
+        <td>${limpiarHTML(v.perfil||"Sin registro")}</td>
+        <td>${accion}</td>
+        </tr>`
+    })
+}
+
+function anularVenta(i){
+    if(!exigirAdmin() || !confirm("¿Anular venta?"))return
+    let v=ventas[i]
+
+    v.items.forEach(item=>{
+        let p=productos.find(x=>String(x.id)===String(item.producto_id))
+        if(p) p.stock+=item.cantidad
+    })
+
+    registrarUso("Venta anulada. Vale "+v.vale)
+    ventas.splice(i,1)
+    guardar()
+    refrescarPantalla()
+}
+
+function actualizarCaja(){
+    let ef=0, tr=0, cr=0
+    ventas.forEach(v=>{
+        if(v.pago==="Efectivo") ef+=v.total
+        else if(v.pago==="Débito") tr+=v.total
+        else if(v.pago==="Crédito"){
+            if(v.estadoCredito==="Pendiente") cr+=v.total
+            else if(v.estadoCredito==="Pagado"){
+                if(v.medioPagoCredito==="Efectivo") ef+=v.total
+                if(v.medioPagoCredito==="Débito") tr+=v.total
+            }
+        }
+    })
+    document.getElementById("efectivo").innerText=ef
+    document.getElementById("transfer").innerText=tr
+    document.getElementById("credito").innerText=cr
+    document.getElementById("general").innerText=ef+tr+cr
+    document.getElementById("cantidadVentas").innerText=ventas.length
+}
+
+function exportarVentas(){
+    if(!exigirAdmin())return
+    let csv="vale,producto,cantidad,total,pago,Débito,cliente_credito,estado_credito,medio_pago_credito,fecha_pago_credito,fecha,usuario,perfil\n"
+    ventas.forEach(v=>{
+        v.items.forEach(i=>{
+            csv+=`${v.vale},${i.nombre},${i.cantidad},${v.total},${v.pago},${v.trans},${v.clienteCredito||""},${v.estadoCredito||""},${v.medioPagoCredito||""},${v.fechaPagoCredito||""},${v.fecha},${v.usuario||"Sin registro"},${v.perfil||"Sin registro"}\n`
+        })
+    })
+    let blob=new Blob([csv]), a=document.createElement("a")
+    a.href=URL.createObjectURL(blob); a.download="ventas.csv"; a.click()
+}
+
+function backupSistema(){
+    if(!exigirAdmin())return
+    let data={ productos, ventas, usuarios, registrosUso, usuarioSesionId, fecha_respaldo:new Date().toLocaleString() }
+    let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}), a=document.createElement("a")
+    a.href=URL.createObjectURL(blob); a.download="backup_sportiva_"+new Date().toISOString().slice(0,10)+".json"; a.click()
+    registrarUso("Respaldo JSON generado"); guardar()
+}
+
+function resetSistema(){
+    if(!exigirAdmin())return
+    let u=obtenerUsuarioSesion(), clave=prompt("Ingrese la contraseña del administrador activo")
+    if(!u || String(clave)!==String(u.clave)){ alert("Contraseña incorrecta"); return }
+    if(!confirm("Esto borrará todo el sistema. ¿Desea continuar?"))return
+
+    localStorage.clear()
+    productos=[]; ventas=[]; usuarios=[]; registrosUso=[]; usuarioSesionId=""; carrito=[]
+    asegurarUsuarioInicial(); guardar(); refrescarPantalla()
+    alert("Sistema reiniciado. Ingrese nuevamente con admin / 1234")
+}
+
+document.getElementById("backupJson").addEventListener("change",function(e){
+    if(!exigirAdmin()){ e.target.value=""; return }
+    let file=e.target.files[0]
+    if(!file || !confirm("Esto reemplazará los datos actuales. ¿Desea continuar?")) { e.target.value=""; return }
+
+    let reader=new FileReader()
+    reader.onload=function(){
+        try{
+            let data=JSON.parse(reader.result)
+            if(!Array.isArray(data.productos) || !Array.isArray(data.ventas)){ alert("Formato inválido."); return }
+            productos=data.productos; normalizarProductos(); ventas=data.ventas
+            usuarios=data.usuarios||[]; registrosUso=data.registrosUso||[]; usuarioSesionId=""; carrito=[]
+            asegurarUsuarioInicial(); registrarUso("Backup JSON cargado","Sistema"); guardar(); refrescarPantalla()
+            alert("Backup cargado exitosamente.")
+        }catch(err){ alert("Error al cargar JSON.") }
+        e.target.value=""
+    }
+    reader.readAsText(file)
+})
+
+document.getElementById("importar").addEventListener("change",function(e){
+    if(!exigirAdmin()){ e.target.value=""; return }
+    let file=e.target.files[0]
+    if(!file)return
+
+    let reader=new FileReader()
+    reader.onload=function(){
+        reader.result.split("\n").forEach(r=>{
+            let c=r.split(",")
+            if(c.length>=3) productos.push({ id:crearIdProducto(), nombre:c[0].trim(), precio:Number(c[1]), stock:Number(c[2]) })
+        })
+        registrarUso("Productos importados desde CSV"); guardar(); refrescarPantalla(); e.target.value=""
+    }
+    reader.readAsText(file)
+})
+
+asegurarUsuarioInicial()
+normalizarProductos()
+refrescarPantalla()
+
+</script>
+</body>
+</html>
