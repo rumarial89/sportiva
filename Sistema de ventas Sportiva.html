@@ -926,29 +926,54 @@ function registrarUso(accion,usuario){
     }
 }
 
-function iniciarSesion(){
-    let login=normalizarLogin(document.getElementById("loginUsuario").value)
-    let clave=document.getElementById("loginClave").value
+async function iniciarSesion(){
+
+    const login = normalizarLogin(
+        document.getElementById("loginUsuario").value
+    );
+
+    const clave = document.getElementById("loginClave").value;
 
     if(!login || !clave){
-        alert("Ingrese usuario y contraseña")
-        return
+        alert("Ingrese usuario y contraseña");
+        return;
     }
-    let usuario=usuarios.find(u=>normalizarLogin(u.login)===login && String(u.clave)===String(clave))
-    if(!usuario){
-        alert("Usuario o contraseña incorrectos")
-        return
-    }
-    usuarioSesionId=usuario.id
-    registrarUso("Inicio de sesión",usuario.nombre)
-    guardar()
 
-    document.getElementById("loginUsuario").value=""
-    document.getElementById("loginClave").value=""
-    aplicarPermisos()
-    refrescarPantalla()
+    try {
+
+        const resultado = await llamarSportivaAuth("login", {
+            username: login,
+            password: clave
+        });
+
+        accessTokenSesion = resultado.session.access_token;
+        perfilSesion = resultado.profile;
+
+        const usuario = {
+            id: resultado.profile.id,
+            nombre: resultado.profile.full_name,
+            login: resultado.profile.username,
+            rol: resultado.profile.role === "admin"
+                ? "Administrador"
+                : "Usuario estándar"
+        };
+
+        usuarios = [usuario];
+        usuarioSesionId = usuario.id;
+
+        document.getElementById("loginUsuario").value = "";
+        document.getElementById("loginClave").value = "";
+
+        aplicarPermisos();
+        refrescarPantalla();
+
+    } catch(error) {
+
+        console.error("Error de inicio de sesión:", error);
+        alert(error.message || "No se pudo iniciar sesión.");
+
+    }
 }
-
 function cerrarSesion(){
     let u=obtenerUsuarioSesion()
     if(u)registrarUso("Cierre de sesión",u.nombre)
