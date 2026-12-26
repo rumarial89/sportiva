@@ -784,6 +784,31 @@ tr:nth-child(even) td{background:#f8fafc;}
 
 <script>
 
+// =====================================
+// CONEXIÓN Y SESIÓN SUPABASE SPORTIVA
+// =====================================
+
+let accessTokenSesion = null;
+let perfilSesion = null;
+
+async function llamarSportivaAuth(action, datos = {}) {
+    const { data, error } = await db.functions.invoke("sportiva-auth", {
+        body: { action, ...datos },
+        headers: accessTokenSesion
+            ? { Authorization: `Bearer ${accessTokenSesion}` }
+            : {}
+    });
+
+    if (error) {
+        throw new Error(error.message || "Error de conexión con Sportiva.");
+    }
+
+    if (data?.error) {
+        throw new Error(data.error);
+    }
+
+    return data;
+}	
 let productos=JSON.parse(localStorage.getItem("productos"))||[]
 let ventas=JSON.parse(localStorage.getItem("ventas"))||[]
 let usuarios=JSON.parse(localStorage.getItem("usuarios"))||[]
